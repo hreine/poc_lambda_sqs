@@ -1,0 +1,69 @@
+# Environments
+.env
+.venv
+env/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Build and distribution
+build/
+dist/
+*.egg-info/
+.aws-sam/
+
+# Test and coverage reports
+.pytest_cache/
+.coverage
+htmlcov/
+
+# IDE and editor files
+.vscode/
+.idea/
+.project
+.pydevproject
+.settings/
+
+# OS-specific files
+.DS_Store
+Thumbs.db
+
+# SonarQube scanner
+.sonar/
+
+# Local credentials and output files
+*.samconfig.toml
+out.json
+output.json
+credentiales_localstack.json
+
+# Jenkins and Docker
+Jenkinsfile
+.Jenkinsfile.config.json
+docker-compose.yml
+
+# Other
+.volume/
+volume/
+Python-3.10.0/
+Python-3.10.0.tgz
+*.tgz
+gemini.md
+.gemini
+.gemini/
+.devcontainer
+.devcontainer/
+.dockerfiles
+.dockerfiles/
+docs/
+aws/
+.aws-sam
+.aws-sam/
+
+sonar-project.properties
+.scannerwork
+helpers.md
+compose.yml
+mis_notas.md

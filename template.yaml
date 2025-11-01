@@ -1,0 +1,93 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: POC SAM Template
+
+Resources:
+  # S3 Buckets
+  InputBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: poc-lambda-sqs-input-bucket
+  
+  OutputBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: poc-lambda-sqs-output-bucket
+
+  # Colas
+  Queue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: cola-mensajes
+      
+  # Funciones
+  ProducerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: producer-function
+      CodeUri: src/producer
+      Handler: main.lambda_handler
+      Runtime: python3.13
+      MemorySize: 3008
+      Timeout: 300      
+      Environment:
+        Variables:
+          SQS_QUEUE_URL: !Ref Queue
+      Policies:
+        - SQSSendMessagePolicy:
+            QueueName: !GetAtt Queue.QueueName
+      Events:
+        S3Event:
+          Type: S3
+          Properties:
+            Bucket: !Ref InputBucket
+            Events: s3:ObjectCreated:*
+            Filter:
+              S3Key:
+                Rules:
+                  - Name: suffix
+                    Value: .csv
+
+
+  ReceiverFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: receiver-function
+      CodeUri: src/receiver
+      Handler: main.lambda_handler
+      Runtime: python3.13
+      MemorySize: 512
+      Timeout: 30
+      Tracing: Active      
+      Environment:
+        Variables:
+          OUTPUT_BUCKET: !Ref OutputBucket
+      Policies:
+        - S3WritePolicy:
+            BucketName: !Ref OutputBucket
+        - SQSPollerPolicy:
+            QueueName: !GetAtt Queue.QueueName
+      Events:
+        MySQSEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt Queue.Arn
+            BatchSize: 1
+
+  
+Outputs:
+  ProducerFunction:
+    Description: ProducerFunction ARN
+    Value: !GetAtt ProducerFunction.Arn
+  ReceiverFunction:
+    Description: ReceiverFunction ARN
+    Value: !GetAtt ReceiverFunction.Arn
+  Queue:
+    Description: Queue URL
+    Value: !GetAtt Queue.QueueUrl
+  InputBucket:
+    Description: Input S3 Bucket
+    Value: !Ref InputBucket
+  OutputBucket:
+    Description: Output S3 Bucket
+    Value: !Ref OutputBucket
